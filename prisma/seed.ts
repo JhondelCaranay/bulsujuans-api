@@ -18,6 +18,21 @@ import {
 const prisma = new PrismaClient();
 
 async function main() {
+  // clear database
+  await prisma.$transaction([
+    prisma.documents.deleteMany(),
+    prisma.ticket.deleteMany(),
+    prisma.complaint.deleteMany(),
+    prisma.education.deleteMany(),
+    prisma.experience.deleteMany(),
+    prisma.news.deleteMany(),
+    prisma.user.deleteMany(),
+    prisma.credential.deleteMany(),
+    prisma.office.deleteMany(),
+    prisma.access.deleteMany(),
+    prisma.role.deleteMany(),
+  ]);
+
   await prisma.role.createMany({
     data: roleData,
     skipDuplicates: true,
@@ -33,6 +48,7 @@ async function main() {
   for (const role of allRoles) {
     if (role.name === "admin") await createRoleAccessByRole(role.id, adminRoleAccess);
     if (role.name === "students") await createRoleAccessByRole(role.id, studentRoleAccess);
+    if (role.name === "student-org") await createRoleAccessByRole(role.id, teachingstaffRoleAccess);
     if (role.name === "teaching staff") await createRoleAccessByRole(role.id, teachingstaffRoleAccess);
     if (role.name === "non-teaching staff") await createRoleAccessByRole(role.id, nonTeachingstaffRoleAccess);
   }
@@ -41,7 +57,7 @@ async function main() {
   await Promise.all(
     userData.map(async (user) => {
       await createUser({ ...user });
-    })
+    }),
   );
 
   console.log("USER SEEDED");

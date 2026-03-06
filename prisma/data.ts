@@ -65,7 +65,7 @@ export const userData: {
     middle_name: "Rose",
     last_name: "Reyes",
     student_id: "1002",
-    roleName: "students",
+    roleName: "student-org",
     office_name: office_names.student_affairs,
   },
   {
@@ -143,6 +143,10 @@ export const roleData: Prisma.RoleCreateInput[] = [
     desc: "Students",
   },
   {
+    name: "student-org",
+    desc: "Student Organization Member",
+  },
+  {
     name: "teaching staff",
     desc: "Teaching Staff",
   },
@@ -191,11 +195,13 @@ export const teachingstaffRoleAccess: string[] = [
   ...ProfileAccessData.map((access) => access.code),
   ...TicketAccessData.map((access) => access.code),
   ...GeneralAccessData.map((access) => access.code),
+  ...["users:view_detail"],
 ];
 
 export const nonTeachingstaffRoleAccess: string[] = [
   ...ProfileAccessData.map((access) => access.code),
   // ...TicketAccessData.map((access) => access.code),
+  ...["users:view_detail"],
   ...["services:view_list", "services:view_detail"],
   ...["news:view_list", "news:view_detail"],
   ...["emergency:view_list", "emergency:view_detail"],
@@ -204,6 +210,7 @@ export const nonTeachingstaffRoleAccess: string[] = [
 export const studentRoleAccess: string[] = [
   ...ProfileAccessData.map((access) => access.code),
   ...ComplaintAccessData.map((access) => access.code),
+  ...["users:view_detail"],
   ...["services:view_list", "services:view_detail"],
   ...["news:view_list", "news:view_detail"],
   ...["emergency:view_list", "emergency:view_detail"],
