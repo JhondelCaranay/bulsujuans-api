@@ -203,6 +203,8 @@ model Documents {
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
   deleted_at DateTime?
+  news       News?     @relation(fields: [newsId], references: [id])
+  newsId     String?
 
   @@index([complaint_id])
   @@map("documents")
@@ -228,11 +230,17 @@ model News {
   category NewsCategory
 
   posted_by    User?   @relation(fields: [posted_by_id], references: [id])
-  posted_by_id String? @unique
+  posted_by_id String?
+
+  documents Documents[]
 
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
   deleted_at DateTime?
+
+  @@index([title])
+  @@index([category])
+  @@map("news")
 }
 
 model Experience {

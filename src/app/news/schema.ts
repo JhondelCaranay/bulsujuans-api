@@ -9,9 +9,8 @@ export const storeNewsSchema = z.object({
   source: z
     .string("Title is required")
     .min(1, "Title must be at least 1 character")
-    .max(100, "Title must be at most 100 characters"),
+    .max(250, "Title must be at most 100 characters"),
   content: z.string("Title is required"),
-  desc: z.string().max(255, "Description must be at most 255 characters").optional(),
   category: z.enum(NewsCategory, `Type is required and must be one of: ${Object.values(NewsCategory).join(", ")}`),
   posted_by_id: z
     .string("Posted by ID is required")

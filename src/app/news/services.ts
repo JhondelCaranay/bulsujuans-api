@@ -25,7 +25,7 @@ class NewsService {
     limit: number,
     offset: number,
     news_category?: NewsCategory,
-    posted_by_id?: string
+    posted_by_id?: string,
   ) {
     return await prisma.news.findMany({
       where: {
@@ -33,6 +33,9 @@ class NewsService {
         category: news_category,
         posted_by_id: posted_by_id,
         deleted_at: null,
+      },
+      include: {
+        documents: true,
       },
       orderBy: {
         title: "asc",
