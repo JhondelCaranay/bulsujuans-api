@@ -35,7 +35,7 @@ class NewsController {
   list = async (req: Request, res: Response) => {
     try {
       const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 3;
       const search = (req.query.search as string) || "";
       const offset = (page - 1) * limit;
       const news_category = parseEnumParam(req.query.news_type, NewsCategory);
@@ -81,16 +81,8 @@ class NewsController {
 
   store = async (req: Request, res: Response) => {
     const body = req.body as TStoreNewsSchema;
-    console.log("🚀 ~ NewsController ~ body:", body);
     const files = req.files as Express.Multer.File[];
-    console.log("🚀 ~ NewsController ~ files:", files);
     try {
-      const news = await this.newsService.getNewsByName(body.title);
-
-      if (news) {
-        throw new CustomError(StatusCodes.BAD_REQUEST, "News already exist");
-      }
-
       const data = await this.newsService.createNews(body);
 
       if (!data) {
@@ -110,7 +102,7 @@ class NewsController {
       }
 
       return res.status(StatusCodes.CREATED).json({
-        data,
+        data: true,
         success: true,
         message: "News Created Successfully",
       });

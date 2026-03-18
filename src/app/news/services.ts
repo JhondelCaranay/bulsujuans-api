@@ -38,7 +38,7 @@ class NewsService {
         documents: true,
       },
       orderBy: {
-        title: "asc",
+        createdAt: "desc",
       },
       take: limit,
       skip: offset,

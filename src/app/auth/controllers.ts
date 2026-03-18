@@ -50,11 +50,11 @@ class AuthController {
           otp,
         };
         const requestOtpContent = template(replacement);
-        sendMail({
-          content: requestOtpContent,
-          subject: "One Time Password",
-          emailTo: user?.email as string,
-        });
+        // sendMail({
+        //   content: requestOtpContent,
+        //   subject: "One Time Password",
+        //   emailTo: user?.email as string,
+        // });
 
         return res.status(200).json({
           success: true,
