@@ -5,7 +5,7 @@ import { StatusCodes } from "http-status-codes";
 import { TStoreNewsSchema, TUpdateNewsSchema } from "./schema";
 import { NewsCategory } from "@prisma/client";
 import { parseEnumParam } from "../../lib/prisma";
-import { uploadToCloudinary } from "../../lib/config/cloudinary";
+import { deleteFromCloudinary, uploadToCloudinary } from "../../lib/config/cloudinary";
 import DocumentService from "../documents/service";
 
 class NewsController {
@@ -115,6 +115,7 @@ class NewsController {
   update = async (req: Request, res: Response) => {
     const { id }: { id?: string } = req.params;
     const body = req.body as TUpdateNewsSchema;
+    const files = req.files as Express.Multer.File[];
     try {
       const news = await this.newsService.getNewsById(id);
 
@@ -123,6 +124,28 @@ class NewsController {
       }
 
       const data = await this.newsService.updateNews(id, body);
+
+      if (files && files.length > 0) {
+        const oldDocuments = await this.documentService.getDocumentsByComplaintId(id);
+        if (oldDocuments && oldDocuments.length > 0) {
+          await Promise.all(
+            oldDocuments.map(async (doc) => {
+              await deleteFromCloudinary(doc.public_id, "raw");
+            }),
+          );
+          await this.documentService.deleteDocumentsByComplaintId(id);
+        }
+
+        const uploadedFiles = await Promise.all(files.map((file) => uploadToCloudinary(file.buffer, "complaints")));
+
+        const documents = uploadedFiles.map((file) => ({
+          public_url: file.url,
+          public_id: file.public_id,
+          newsId: data.id,
+        }));
+
+        await this.documentService.uploadDocument(documents);
+      }
 
       return res.status(StatusCodes.OK).json({
         data,

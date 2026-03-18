@@ -3,7 +3,7 @@ import { hasAllPermission } from "../../middlewares/permission";
 import validate from "../../lib/zod-validator";
 import NewsController from "./controllers";
 import { upload } from "../../lib/config/multer";
-import { storeNewsSchema } from "./schema";
+import { storeNewsSchema, updateNewsSchema } from "./schema";
 
 const router: Router = Router();
 
@@ -19,7 +19,13 @@ router.post(
   validate(storeNewsSchema),
   newsController.store,
 );
-// router.patch("/update/:id", hasAllPermission(["news:edit"]), validate(updatenewsSchema), newsController.update);
+router.patch(
+  "/update/:id",
+  hasAllPermission(["news:edit"]),
+  upload.array("documents"),
+  validate(updateNewsSchema),
+  newsController.update,
+);
 // router.delete("/destroy/:id", hasAllPermission(["news:delete"]), newsController.destroy);
 
 export default router;
