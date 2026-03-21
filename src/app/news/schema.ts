@@ -5,18 +5,14 @@ export const storeNewsSchema = z.object({
   title: z
     .string("Title is required")
     .min(1, "Title must be at least 1 character")
-    .max(250, "Title must be at most 250 characters"),
+    .max(500, "Title must be at most 500 characters"),
   source: z
-    .string("Title is required")
-    .min(1, "Title must be at least 1 character")
-    .max(100, "Title must be at most 100 characters"),
-  content: z.string("Title is required"),
-  desc: z.string().max(255, "Description must be at most 255 characters").optional(),
+    .string("Source is required")
+    .min(1, "Source must be at least 1 character")
+    .max(500, "Source must be at most 500 characters"),
+  content: z.string("Content is required"),
   category: z.enum(NewsCategory, `Type is required and must be one of: ${Object.values(NewsCategory).join(", ")}`),
-  posted_by_id: z
-    .string("Posted by ID is required")
-    .min(1, "Posted by ID must be at least 1 character")
-    .max(255, "Posted by ID must be at most 255 characters"),
+  posted_by_id: z.string("Posted by ID is required"),
 });
 export type TStoreNewsSchema = z.infer<typeof storeNewsSchema>;
 

@@ -5,9 +5,12 @@ import { StatusCodes } from "http-status-codes";
 import { TStoreNewsSchema, TUpdateNewsSchema } from "./schema";
 import { NewsCategory } from "@prisma/client";
 import { parseEnumParam } from "../../lib/prisma";
+import { deleteFromCloudinary, uploadToCloudinary } from "../../lib/config/cloudinary";
+import DocumentService from "../documents/service";
 
 class NewsController {
   private newsService: newsService = new newsService();
+  private documentService: DocumentService = new DocumentService();
   constructor() {}
 
   options = async (req: Request, res: Response) => {
@@ -32,7 +35,7 @@ class NewsController {
   list = async (req: Request, res: Response) => {
     try {
       const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 10;
+      const limit = parseInt(req.query.limit as string) || 3;
       const search = (req.query.search as string) || "";
       const offset = (page - 1) * limit;
       const news_category = parseEnumParam(req.query.news_type, NewsCategory);
@@ -78,25 +81,33 @@ class NewsController {
 
   store = async (req: Request, res: Response) => {
     const body = req.body as TStoreNewsSchema;
+    const files = req.files as Express.Multer.File[];
     try {
-      const news = await this.newsService.getNewsByName(body.title);
-
-      if (news) {
-        throw new CustomError(StatusCodes.BAD_REQUEST, "News already exist");
-      }
-
       const data = await this.newsService.createNews(body);
 
       if (!data) {
         throw new CustomError(StatusCodes.BAD_REQUEST, "Failed to create news");
       }
 
+      if (files && files.length > 0) {
+        const uploadedFiles = await Promise.all(files.map((file) => uploadToCloudinary(file.buffer, "complaints")));
+
+        const documents = uploadedFiles.map((file) => ({
+          public_url: file.url,
+          public_id: file.public_id,
+          newsId: data.id,
+        }));
+
+        await this.documentService.uploadDocument(documents);
+      }
+
       return res.status(StatusCodes.CREATED).json({
-        data,
+        data: true,
         success: true,
         message: "News Created Successfully",
       });
     } catch (error) {
+      console.log("🚀 ~ NewsController ~ error:", error);
       throw new CustomError(StatusCodes.INTERNAL_SERVER_ERROR, "Server Error. Failed to create news");
     }
   };
@@ -104,6 +115,7 @@ class NewsController {
   update = async (req: Request, res: Response) => {
     const { id }: { id?: string } = req.params;
     const body = req.body as TUpdateNewsSchema;
+    const files = req.files as Express.Multer.File[];
     try {
       const news = await this.newsService.getNewsById(id);
 
@@ -112,6 +124,28 @@ class NewsController {
       }
 
       const data = await this.newsService.updateNews(id, body);
+
+      if (files && files.length > 0) {
+        const oldDocuments = await this.documentService.getDocumentsByComplaintId(id);
+        if (oldDocuments && oldDocuments.length > 0) {
+          await Promise.all(
+            oldDocuments.map(async (doc) => {
+              await deleteFromCloudinary(doc.public_id, "raw");
+            }),
+          );
+          await this.documentService.deleteDocumentsByComplaintId(id);
+        }
+
+        const uploadedFiles = await Promise.all(files.map((file) => uploadToCloudinary(file.buffer, "complaints")));
+
+        const documents = uploadedFiles.map((file) => ({
+          public_url: file.url,
+          public_id: file.public_id,
+          newsId: data.id,
+        }));
+
+        await this.documentService.uploadDocument(documents);
+      }
 
       return res.status(StatusCodes.OK).json({
         data,
