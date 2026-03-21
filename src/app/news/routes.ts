@@ -26,6 +26,6 @@ router.patch(
   validate(updateNewsSchema),
   newsController.update,
 );
-// router.delete("/destroy/:id", hasAllPermission(["news:delete"]), newsController.destroy);
+router.delete("/destroy/:id", hasAllPermission(["news:delete"]), newsController.destroy);
 
 export default router;
