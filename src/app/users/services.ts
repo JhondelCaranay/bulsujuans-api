@@ -61,6 +61,28 @@ class UserService {
     });
   }
 
+  public async getOfficeIdByUserId(userId: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        office_id: true,
+        role: {
+          select: {
+            name: true,
+          },
+        },
+      },
+    });
+
+    const isAdmin = user?.role?.name === "admin";
+
+    if (isAdmin) {
+      return undefined;
+    }
+
+    return user?.office_id ?? undefined;
+  }
+
   public async createUser(body: TStoreUserSchema) {
     return await prisma.user.create({
       data: body,

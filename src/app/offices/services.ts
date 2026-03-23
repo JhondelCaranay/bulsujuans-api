@@ -67,6 +67,17 @@ class OfficeService {
     });
   }
 
+  public async getOfficeByType(type: OfficeType) {
+    return await prisma.office.findFirst({
+      where: {
+        type: {
+          equals: type,
+        },
+        deleted_at: null,
+      },
+    });
+  }
+
   public async createOffice(data: TStoreOfficeSchema) {
     return await prisma.office.create({
       data: data,
