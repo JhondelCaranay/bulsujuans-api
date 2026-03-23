@@ -17,6 +17,7 @@ export const storeTicketSchema = z.object({
   status: z
     .enum(TicketStatusEnum, `Ticket status must be one of: ${Object.values(TicketStatusEnum).join(", ")}`)
     .optional(),
+  assigned_office_id: z.string().optional(),
 });
 
 export type TStoreTicketSchema = z.infer<typeof storeTicketSchema>;

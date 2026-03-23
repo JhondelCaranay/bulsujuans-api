@@ -101,7 +101,7 @@ enum ComplaintType {
   NUDITY_OR_SEXUAL_ACTIVITY
   SELLING_OR_PROMOTING_OF_RESTRICTED_ITEMS
   SCAM_OR_FRAUD
-  OTHER
+  GENERAL_STUDENT_CONCERN
 }
 
 model Complaint {
@@ -115,7 +115,7 @@ model Complaint {
   incident_detail  String
   date_of_incident DateTime
 
-  complaint_type ComplaintType @default(OTHER)
+  complaint_type ComplaintType @default(GENERAL_STUDENT_CONCERN)
 
   complainant    User?   @relation(fields: [complainant_id], references: [id])
   complainant_id String?

@@ -7,10 +7,12 @@ import { uploadToCloudinary } from "../../lib/config/cloudinary";
 import DocumentService from "../documents/service";
 import { parseEnumParam } from "../../lib/prisma";
 import { TicketStatusEnum } from "@prisma/client";
+import UserService from "../users/services";
 
 class TicketController {
   private ticketService: TicketService = new TicketService();
   private documentService: DocumentService = new DocumentService();
+  private userService: UserService = new UserService();
   constructor() {}
 
   options = async (req: Request, res: Response) => {
@@ -34,13 +36,20 @@ class TicketController {
 
   list = async (req: Request, res: Response) => {
     try {
+      const user = req.user;
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 10;
       const search = (req.query.search as string) || "";
       const offset = (page - 1) * limit;
       const complaint_status = parseEnumParam(req.query.office_type, TicketStatusEnum);
-      const assigned_office_id = (req.query.assigned_office_id as string) || undefined;
+      // const assigned_office_id = (req.query.assigned_office_id as string) || undefined;
       const complaint_id = (req.query.assigned_office_id as string) || undefined;
+
+      let assigned_office_id = undefined;
+
+      if (user) {
+        assigned_office_id = await this.userService.getOfficeIdByUserId(user.userId);
+      }
 
       const data = await this.ticketService.getTickets(
         search,

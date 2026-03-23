@@ -6,11 +6,14 @@ import { TStoreComplaintSchema, TUpdateComplaintSchema } from "./schema";
 import { deleteFromCloudinary, uploadToCloudinary } from "../../lib/config/cloudinary";
 import DocumentService from "../documents/service";
 import TicketService from "../tickets/service";
+import { ComplaintType, OfficeType } from "@prisma/client";
+import OfficeService from "../offices/services";
 
 class ComplaintController {
   private complaintService: ComplaintService = new ComplaintService();
   private ticketService: TicketService = new TicketService();
   private documentService: DocumentService = new DocumentService();
+  private officeService: OfficeService = new OfficeService();
   constructor() {}
 
   list = async (req: Request, res: Response) => {
@@ -63,10 +66,25 @@ class ComplaintController {
       const data = await this.complaintService.createComplaint(body);
 
       if (data) {
+        const complaintToOfficeMap: Record<ComplaintType, OfficeType> = {
+          HARASSMENT: OfficeType.DISCIPLINE,
+          SUICIDE_OR_SELF_INJURY: OfficeType.HEALTH_SERVICES,
+          VIOLENCE_OR_DANGEROUS_ORGANIZATIONS: OfficeType.SECURITY,
+          NUDITY_OR_SEXUAL_ACTIVITY: OfficeType.DISCIPLINE,
+          SELLING_OR_PROMOTING_OF_RESTRICTED_ITEMS: OfficeType.SECURITY,
+          SCAM_OR_FRAUD: OfficeType.ADMINISTRATIVE,
+          GENERAL_STUDENT_CONCERN: OfficeType.STUDENT_AFFAIRS,
+        };
+
+        const assignedOffice = complaintToOfficeMap[data.complaint_type];
+
+        const office = await this.officeService.getOfficeByType(assignedOffice);
+
         await this.ticketService.createTicket({
           title: `Complaint #${data.id}`,
           description: data.incident_detail,
           complaint_id: data.id,
+          assigned_office_id: office?.id,
         });
       }
 
